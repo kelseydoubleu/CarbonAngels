@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Capital - Your Carbon Weight</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background-color: #0B0B0B; color: white; min-height: 100vh; }
+        .container { max-width: 390px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; }
+        .screen { display: none; padding: 20px; min-height: calc(100vh - 80px); overflow-y: auto; }
+        .screen.active { display: block; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 20px; }
+        .logo { font-size: 20px; font-weight: 700; color: #A58CFF; }
+        .profile-pic { width: 40px; height: 40px; border-radius: 50%; background: #A58CFF; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .carbon-weight-card { background: linear-gradient(135deg, #165B33, #22C55E); border-radius: 20px; padding: 30px; text-align: center; margin-bottom: 30px; }
+        .weight-number { font-size: 48px; font-weight: 800; margin: 8px 0; }
+        .weight-unit { font-size: 16px; opacity: 0.9; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 30px; }
+        .stat-card { background: #1A1A1A; border-radius: 16px; padding: 20px; text-align: center; }
+        .stat-number { font-size: 24px; font-weight: 700; color: #A58CFF; margin-bottom: 4px; }
+        .stat-label { font-size: 14px; opacity: 0.7; }
+        .feed-post { background: #1A1A1A; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+        .post-header { display: flex; align-items: center; margin-bottom: 12px; }
+        .post-avatar { width: 32px; height: 32px; border-radius: 50%; background: #A58CFF; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+        .post-content { font-size: 14px; line-height: 1.4; margin-bottom: 8px; }
+        .post-savings { background: #22C55E; color: white; padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .business-card { background: #1A1A1A; border-radius: 16px; padding: 20px; margin-bottom: 16px; cursor: pointer; }
+        .business-card:hover { transform: translateY(-2px); }
+        .business-name { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .business-type { font-size: 14px; opacity: 0.7; margin-bottom: 8px; }
+        .log-card { background: #1A1A1A; border-radius: 16px; padding: 20px; margin-bottom: 16px; cursor: pointer; }
+        .log-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .log-subtitle { font-size: 14px; opacity: 0.7; }
+        .wallet-balance { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 390px; max-width: 100%; background: #1A1A1A; display: flex; }
+        .nav-item { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; }
+        .nav-item.active { background: #A58CFF; color: white; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+        .question-screen { background: #165B33; min-height: calc(100vh - 80px); padding: 20px; display: none; }
+        .question-screen.active { display: block; }
+        .question-header { text-align: center; margin-bottom: 30px; }
+        .question-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .question-subtitle { font-size: 16px; opacity: 0.8; }
+        .progress-bar { background: rgba(255, 255, 255, 0.2); height: 4px; border-radius: 2px; margin: 20px 0; }
+        .progress-fill { background: #A58CFF; height: 100%; border-radius: 2px; }
+        .options-grid { display: grid; gap: 16px; }
+        .option-card { background: #FF6B00; border-radius: 12px; padding: 20px; cursor: pointer; position: relative; }
+        .option-card:hover { transform: translateY(-2px); }
+        .option-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: #0B0B0B; }
+        .option-subtitle { font-size: 14px; color: #333; }
+        .option-carbon { position: absolute; top: 16px; right: 16px; background: #22C55E; color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .option-carbon.negative { background: #EF4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Profile/Log/Wallet Combined Screen -->
+        <div class="screen active" id="profile-screen">
+            <div class="header">
+                <div class="logo">CARBON CAPITAL</div>
+                <div class="profile-pic">K</div>
+            </div>
+            
+            <!-- Carbon Weight Section -->
+            <div class="carbon-weight-card">
+                <div>You currently weigh</div>
+                <div class="weight-number" id="current-weight">7.2</div>
+                <div class="weight-unit">kg CO₂e/day</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">47</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$23.60</div>
+                    <div class="stat-label">Carbon Cash</div>
+                </div>
+            </div>
+
+            <!-- Log Your Carbon Section -->
+            <div style="margin: 40px 0;">
+                <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">📊 Log Your Carbon</div>
+                <div class="log-card" onclick="startQuickLog()">
+                    <div style="font-size: 24px; margin-bottom: 12px;">⚡</div>
+                    <div class="log-title">Quick Daily Check-in</div>
+                    <div class="log-subtitle">5 questions • Updates your carbon weight</div>
+                </div>
+                <div class="log-card">
+                    <div style="font-size: 24px; margin-bottom: 12px;">🚗</div>
+                    <div class="log-title">Transport Log</div>
+                    <div class="log-subtitle">Track your commute and travel</div>
+                </div>
+                <div class="log-card">
+                    <div style="font-size: 24px; margin-bottom: 12px;">🍽️</div>
+                    <div class="log-title">Food Log</div>
+                    <div class="log-subtitle">What you ate today</div>
+                </div>
+            </div>
+
+            <!-- Wallet Section -->
+            <div style="margin: 40px 0;">
+                <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">💰 Your Carbon Cash</div>
+                <div style="background: linear-gradient(135deg, #A58CFF, #FF6B00); border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 20px;">
+                    <div class="wallet-balance" id="wallet-balance">$23.60</div>
+                    <div>Available to spend at partners</div>
+                </div>
+                
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">Recent Savings</div>
+                <div class="feed-post">
+                    <div class="post-content">Café Carbonio - Oat Latte<br>Saved $2.80 with carbon discount</div>
+                </div>
+                <div class="feed-post">
+                    <div class="post-content">MOMA - Museum Admission<br>Saved $8.00 with carbon discount</div>
+                </div>
+            </div>
+
+            <!-- Achievements Section -->
+            <div style="margin: 40px 0;">
+                <div style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">🏆 Recent Achievements</div>
+                <div style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;">
+                    <div style="background: #22C55E; color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap;">Lost 3kg carbon this week!</div>
+                    <div style="background: #A58CFF; color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap;">Transit Hero</div>
+                    <div style="background: #FF6B00; color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap;">Plant-Based Warrior</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feed Screen -->
+        <div class="screen" id="feed-screen">
+            <div class="header">
+                <div class="logo">FEED</div>
+            </div>
+            <div class="feed-post">
+                <div class="post-header">
+                    <div class="post-avatar">A</div>
+                    <div>
+                        <div style="font-weight: 600;">Alex Chen</div>
+                        <div style="font-size: 12px; opacity: 0.5;">2 hours ago • Café Carbonio</div>
+                    </div>
+                </div>
+                <div class="post-content">Best oat latte in the city! Love supporting businesses that actually care about the planet.</div>
+                <div class="post-savings">Saved $2.80 with Carbon Capital</div>
+            </div>
+            <div class="feed-post">
+                <div class="post-header">
+                    <div class="post-avatar">M</div>
+                    <div>
+                        <div style="font-weight: 600;">Maya Patel</div>
+                        <div style="font-size: 12px; opacity: 0.5;">4 hours ago • MOMA</div>
+                    </div>
+                </div>
+                <div class="post-content">Amazing Picasso exhibit! The museum is 100% solar powered now.</div>
+                <div class="post-savings">Saved $8.00 with Carbon Capital</div>
+            </div>
+        </div>
+
+        <!-- Explore Screen -->
+        <div class="screen" id="explore-screen">
+            <div class="header">
+                <div class="logo">EXPLORE</div>
+            </div>
+            <div class="business-card" onclick="openCafeCarbonio()">
+                <div class="business-name">☕ Café Carbonio</div>
+                <div class="business-type">Coffee • Carbon Negative</div>
+                <div>Every drink removes carbon from the atmosphere.</div>
+                <div style="background: #22C55E; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-top: 12px; display: inline-block;">Order Now</div>
+            </div>
+            <div class="business-card" onclick="alert('MOMA - Up to $8.00 off based on your carbon weight!')">
+                <div class="business-name">🎨 MOMA</div>
+                <div class="business-type">Museum • 100% Solar Powered</div>
+                <div>World-class modern art powered by renewable energy.</div>
+            </div>
+            <div class="business-card" onclick="alert('Green Bowls - Up to $3.20 off based on your carbon weight!')">
+                <div class="business-name">🥗 Green Bowls</div>
+                <div class="business-type">Plant-Based • Local Sourced</div>
+                <div>100% plant-based meals with ingredients sourced within 50 miles.</div>
+            </div>
+        </div>
+
+        <!-- Log Screen - Remove this as it's now in Profile -->
+        <!-- <div class="screen" id="log-screen"> ... </div> -->
+
+        <!-- Wallet Screen - Remove this as it's now in Profile -->
+        <!-- <div class="screen" id="wallet-screen"> ... </div> -->
+
+        <!-- Carbon Logging Questions -->
+        <div class="question-screen" id="question-1">
+            <div class="question-header">
+                <div class="question-title">How did you get around today?</div>
+                <div class="question-subtitle">Your transport choices</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 20%"></div></div>
+            <div class="options-grid">
+                <div class="option-card" onclick="answerQuestion(1, 'bike', -0.5)">
+                    <div class="option-carbon">-0.5</div>
+                    <div class="option-title">🚴‍♀️ Bike</div>
+                    <div class="option-subtitle">Fresh air, great for the planet</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(1, 'subway', -0.2)">
+                    <div class="option-carbon">-0.2</div>
+                    <div class="option-title">🚇 Subway</div>
+                    <div class="option-subtitle">Shared transit, solid choice</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(1, 'rideshare', 2.0)">
+                    <div class="option-carbon negative">+2.0</div>
+                    <div class="option-title">🚗 Car / Rideshare</div>
+                    <div class="option-subtitle">Convenient but carbon-heavy</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-screen" id="question-2">
+            <div class="question-header">
+                <div class="question-title">How did you start your morning?</div>
+                <div class="question-subtitle">Your morning routine</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 40%"></div></div>
+            <div class="options-grid">
+                <div class="option-card" onclick="answerQuestion(2, 'no-shower', -1.0)">
+                    <div class="option-carbon">-1.0</div>
+                    <div class="option-title">🚫 Skipped shower</div>
+                    <div class="option-subtitle">Sometimes you just gotta run</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(2, 'quick-rinse', -0.3)">
+                    <div class="option-carbon">-0.3</div>
+                    <div class="option-title">💨 Quick rinse</div>
+                    <div class="option-subtitle">2-3 minutes, cold water</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(2, 'hot-shower', 1.5)">
+                    <div class="option-carbon negative">+1.5</div>
+                    <div class="option-title">🔥 Long hot shower</div>
+                    <div class="option-subtitle">15+ minutes of steamy bliss</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-screen" id="question-3">
+            <div class="question-header">
+                <div class="question-title">What did you have for breakfast?</div>
+                <div class="question-subtitle">First fuel of the day</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+            <div class="options-grid">
+                <div class="option-card" onclick="answerQuestion(3, 'nothing', -0.8)">
+                    <div class="option-carbon">-0.8</div>
+                    <div class="option-title">😴 Nothing</div>
+                    <div class="option-subtitle">Running late or intermittent fasting</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(3, 'oatmeal', -0.4)">
+                    <div class="option-carbon">-0.4</div>
+                    <div class="option-title">🥣 Oatmeal/cereal</div>
+                    <div class="option-subtitle">Simple, plant-based start</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(3, 'bacon-eggs', 1.8)">
+                    <div class="option-carbon negative">+1.8</div>
+                    <div class="option-title">🍳 Bacon & eggs</div>
+                    <div class="option-subtitle">Full protein breakfast</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-screen" id="question-4">
+            <div class="question-header">
+                <div class="question-title">Where did you eat lunch?</div>
+                <div class="question-subtitle">Midday meal choice</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 80%"></div></div>
+            <div class="options-grid">
+                <div class="option-card" onclick="answerQuestion(4, 'homemade', -0.7)">
+                    <div class="option-carbon">-0.7</div>
+                    <div class="option-title">🏠 Homemade</div>
+                    <div class="option-subtitle">Brought lunch from home</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(4, 'local-cafe', 0.3)">
+                    <div class="option-carbon negative">+0.3</div>
+                    <div class="option-title">☕ Local cafe</div>
+                    <div class="option-subtitle">Walked to nearby spot</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(4, 'delivery', 2.5)">
+                    <div class="option-carbon negative">+2.5</div>
+                    <div class="option-title">🛵 Food delivery</div>
+                    <div class="option-subtitle">App order delivered to you</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-screen" id="question-5">
+            <div class="question-header">
+                <div class="question-title">What's your evening plan?</div>
+                <div class="question-subtitle">How you're winding down</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+            <div class="options-grid">
+                <div class="option-card" onclick="answerQuestion(5, 'reading', -0.6)">
+                    <div class="option-carbon">-0.6</div>
+                    <div class="option-title">📚 Reading</div>
+                    <div class="option-subtitle">Book or magazine, low energy</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(5, 'going-out', 0.2)">
+                    <div class="option-carbon negative">+0.2</div>
+                    <div class="option-title">🌃 Going out</div>
+                    <div class="option-subtitle">Meeting friends, walking around</div>
+                </div>
+                <div class="option-card" onclick="answerQuestion(5, 'netflix', 1.2)">
+                    <div class="option-carbon negative">+1.2</div>
+                    <div class="option-title">📺 Netflix binge</div>
+                    <div class="option-subtitle">3+ hours of streaming</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showProfile()">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" onclick="showFeed()">
+                <div class="nav-icon">📱</div>
+                <div class="nav-label">Feed</div>
+            </div>
+            <div class="nav-item" onclick="showExplore()">
+                <div class="nav-icon">🌍</div>
+                <div class="nav-label">Explore</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var appState = {
+            carbonWeight: 7.2,
+            carbonCash: 23.60,
+            answers: {},
+            currentQuestion: 1
+        };
+
+        function showScreen(screenId) {
+            var screens = document.querySelectorAll('.screen, .question-screen');
+            for (var i = 0; i < screens.length; i++) {
+                screens[i].classList.remove('active');
+            }
+            document.getElementById(screenId).classList.add('active');
+            
+            var navItems = document.querySelectorAll('.nav-item');
+            for (var i = 0; i < navItems.length; i++) {
+                navItems[i].classList.remove('active');
+            }
+        }
+
+        function showProfile() {
+            showScreen('profile-screen');
+            document.querySelectorAll('.nav-item')[0].classList.add('active');
+            updateProfileDisplay();
+        }
+
+        function showFeed() {
+            showScreen('feed-screen');
+            document.querySelectorAll('.nav-item')[1].classList.add('active');
+        }
+
+        function showExplore() {
+            showScreen('explore-screen');
+            document.querySelectorAll('.nav-item')[2].classList.add('active');
+        }
+
+        function updateProfileDisplay() {
+            var weightEl = document.getElementById('current-weight');
+            if (weightEl) {
+                weightEl.textContent = appState.carbonWeight.toFixed(1);
+            }
+        }
+
+        function startQuickLog() {
+            appState.currentQuestion = 1;
+            appState.answers = {};
+            showScreen('question-1');
+        }
+
+        function answerQuestion(questionNum, choice, carbonAmount) {
+            appState.answers[questionNum] = { choice: choice, carbonAmount: carbonAmount };
+            
+            if (questionNum < 5) {
+                appState.currentQuestion = questionNum + 1;
+                setTimeout(function() {
+                    showScreen('question-' + appState.currentQuestion);
+                }, 400);
+            } else {
+                var totalChange = 0;
+                for (var q in appState.answers) {
+                    totalChange += appState.answers[q].carbonAmount;
+                }
+                appState.carbonWeight = Math.max(3.0, 8.0 + totalChange);
+                appState.carbonCash += Math.max(0, 8.0 - appState.carbonWeight) * 0.5;
+                
+                setTimeout(function() {
+                    alert('Carbon weight updated! Your new daily footprint: ' + appState.carbonWeight.toFixed(1) + 'kg CO₂e');
+                    showProfile();
+                }, 500);
+            }
+        }
+
+        updateProfileDisplay();
+    </script>
+</body>
+</html>
